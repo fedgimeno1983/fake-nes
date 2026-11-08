@@ -1,0 +1,47 @@
+cmake_minimum_required(VERSION 3.16)
+project(fake-nes VERSION 0.1.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+find_package(SDL2 REQUIRED)
+
+add_library(nes_core STATIC src/core/cpu.c)
+target_include_directories(nes_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+add_executable(fake-nes src/frontend/main.c)
+target_link_libraries(fake-nes PRIVATE nes_core SDL2::SDL2)
+if(TARGET SDL2::SDL2main)
+    target_link_libraries(fake-nes PRIVATE SDL2::SDL2main)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(cpu_tests tests/cpu_tests.c)
+    target_link_libraries(cpu_tests PRIVATE nes_core)
+    add_test(NAME cpu_tests COMMAND cpu_tests)
+    add_executable(singlestep_runner tests/singlestep_runner.c)
+    target_link_libraries(singlestep_runner PRIVATE nes_core)
+    set(SINGLESTEP_DIR "" CACHE PATH "Directory containing SingleStepTests NES JSON files")
+    if(SINGLESTEP_DIR)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        file(GLOB SINGLESTEP_FILES CONFIGURE_DEPENDS "${SINGLESTEP_DIR}/*.json")
+        if(NOT SINGLESTEP_FILES)
+            message(FATAL_ERROR "No SingleStepTests JSON files in ${SINGLESTEP_DIR}")
+        endif()
+        add_test(NAME singlestep COMMAND ${Python3_EXECUTABLE}
+                 ${CMAKE_CURRENT_SOURCE_DIR}/tests/singlestep.py
+                 $<TARGET_FILE:singlestep_runner> ${SINGLESTEP_FILES})
+    endif()
+endif()
+
+if(BUILD_TESTING)
+    add_executable(nestest_runner tests/nestest.c)
+    target_link_libraries(nestest_runner PRIVATE nes_core)
+    set(NESTEST_ROM "" CACHE FILEPATH "Path to nestest.nes")
+    set(NESTEST_LOG "" CACHE FILEPATH "Path to the Nintendulator nestest.log")
+    if(NESTEST_ROM AND NESTEST_LOG)
+        add_test(NAME nestest COMMAND nestest_runner "${NESTEST_ROM}" "${NESTEST_LOG}")
+    endif()
+endif()
