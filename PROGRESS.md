@@ -2,11 +2,12 @@
 
 This is the current feature tracker for [SPEC.md](SPEC.md). Update the relevant entries and validation results whenever implementation work changes the project's status. “Implemented” does not imply hardware accuracy has been fully verified.
 
-Last updated: 2026-11-08.
+Last updated: 2026-12-15.
 
 ## Build and architecture
 
-- **Implemented:** C11/CMake project, SDL2 executable, separate `nes_core` library, CTest setup, and directories for the core, frontend, headers, and tests.
+- **Implemented:** C11/CMake project, optional SDL2 executable (enable with `-DFAKE_NES_FRONTEND=ON`; disabled by default), separate `nes_core` library, CTest setup, and directories for the core, frontend, headers, and tests. SDL2 is required only when building the frontend.
+- **Validated:** The default build configures and builds with SDL2 package discovery disabled; CPU tests and the `nestest` reference comparison pass. The frontend-enabled configuration also builds successfully and passes CPU tests.
 - **Remaining:** Connect the core to a complete console bus and the frontend; maintain a frontend-independent core.
 
 ## CPU — in progress

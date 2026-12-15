@@ -4,10 +4,17 @@ An NES emulator in C. See [SPEC.md](SPEC.md) for the first-version scope and [PR
 
 ## Build
 
-Install a C11 compiler, CMake 3.16 or newer, and SDL2 development files, then run:
+Install a C11 compiler and CMake 3.16 or newer, then build the core and tests:
 
 ```sh
 cmake -S . -B build
+cmake --build build
+```
+
+The SDL2 frontend is optional and disabled by default. To build it, install SDL2 development files and enable `FAKE_NES_FRONTEND`:
+
+```sh
+cmake -S . -B build -DFAKE_NES_FRONTEND=ON
 cmake --build build
 ./build/fake-nes
 ```

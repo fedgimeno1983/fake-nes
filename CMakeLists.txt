@@ -5,15 +5,18 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-find_package(SDL2 REQUIRED)
+option(FAKE_NES_FRONTEND "Build the SDL2 frontend" OFF)
 
 add_library(nes_core STATIC src/core/cpu.c)
 target_include_directories(nes_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-add_executable(fake-nes src/frontend/main.c)
-target_link_libraries(fake-nes PRIVATE nes_core SDL2::SDL2)
-if(TARGET SDL2::SDL2main)
-    target_link_libraries(fake-nes PRIVATE SDL2::SDL2main)
+if(FAKE_NES_FRONTEND)
+    find_package(SDL2 REQUIRED)
+    add_executable(fake-nes src/frontend/main.c)
+    target_link_libraries(fake-nes PRIVATE nes_core SDL2::SDL2)
+    if(TARGET SDL2::SDL2main)
+        target_link_libraries(fake-nes PRIVATE SDL2::SDL2main)
+    endif()
 endif()
 
 include(CTest)
